@@ -1,9 +1,8 @@
 # Communication Channel Equalizer Acceleration
 
-## 1. 目標與主題
+## 1. 專案目標
 
-演算法選擇 **communication channel equalizer**，實作對象為 **complex FIR channel equalizer**。
-
+演算法選擇 **communication channel equalizer**，實作對象為 **complex FIR channel equalizer**。  
 目標是用同一個通訊等化器問題，比較不同平行化方式對效能的影響：
 
 | Part | 架構 | 實作重點 |
@@ -18,9 +17,84 @@ complex FIR equalizer 的主要運算是大量重複的 complex multiply-accumul
 
 ---
 
-## 2. 演算法原理
+## 2. 實際資料夾結構
 
-### 2.1 QPSK 輸入
+此壓縮檔解開後的結構是：
+
+```text
+ca_final_project-main/
+├── README.md
+└── ca_final_project/
+    ├── P1/
+    │   ├── main.cpp
+    │   ├── Makefile
+    │   └── m5out/
+    │       └── stats.txt
+    │
+    ├── P2/
+    │   ├── main.cpp
+    │   ├── Makefile
+    │   └── m5out/
+    │       └── stats.txt
+    │
+    ├── P3/
+    │   ├── main.cpp
+    │   ├── Makefile
+    │   └── m5out/
+    │       └── stats.txt
+    │
+    ├── P4/
+    │   ├── main.cu
+    │   ├── Makefile
+    │   ├── main.ptx
+    │   ├── run_p4.txt
+    │   ├── ptxas_p4.txt
+    │   ├── ptx_ops_p4.txt
+    │   └── ncu_p4.txt
+    │
+    └── P5/
+        ├── main.cu
+        ├── Makefile
+        ├── main.ptx
+        ├── run_p5.txt
+        ├── ptxas_p5.txt
+        ├── ptx_ops_p5.txt
+        └── ncu_p5.txt
+```
+
+注意：`P1` 到 `P5` 位於 `ca_final_project/` 子資料夾內。  
+因此如果在 `ca_final_project-main/` 這一層掛載到 Docker 的 `/workspace`，執行路徑應該是：
+
+```bash
+cd /workspace/ca_final_project/P1
+cd /workspace/ca_final_project/P2
+cd /workspace/ca_final_project/P3
+cd /workspace/ca_final_project/P4
+cd /workspace/ca_final_project/P5
+```
+
+若先進入內層 `ca_final_project/` 再掛載：
+
+```bash
+cd ca_final_project-main/ca_final_project
+docker run ... -v $(pwd):/workspace ...
+```
+
+則 container 內可以直接使用：
+
+```bash
+cd /workspace/P1
+cd /workspace/P2
+cd /workspace/P3
+cd /workspace/P4
+cd /workspace/P5
+```
+
+---
+
+## 3. 演算法原理
+
+### 3.1 QPSK 輸入
 
 輸入 symbols 使用 QPSK：
 
@@ -32,7 +106,7 @@ x[n] ∈ {±1/√2 ± j/√2}
 
 ---
 
-### 2.2 通道模型
+### 3.2 通道模型
 
 通道使用 two-tap complex channel：
 
@@ -46,11 +120,11 @@ r[n] = x[n] + a · x[n-1] + noise
 a = 0.450 + 0.250j
 ```
 
-這代表目前接收 sample `r[n]` 受到目前 symbol `x[n]` 和前一個 symbol `x[n-1]` 影響，所以會產生 ISI，也就是 inter-symbol interference。
+目前接收 sample `r[n]` 受到目前 symbol `x[n]` 和前一個 symbol `x[n-1]` 影響，因此會產生 ISI，也就是 inter-symbol interference。
 
 ---
 
-### 2.3 FIR equalizer
+### 3.3 FIR equalizer
 
 使用 FIR equalizer 近似通道反向響應：
 
@@ -82,9 +156,9 @@ checksum
 
 ---
 
-## 3. 環境與參數
+## 4. 環境與參數
 
-### 3.1 RISC-V / gem5
+### 4.1 RISC-V / gem5
 
 P1、P2、P3 使用 gem5 RISC-V 模擬環境。
 
@@ -99,7 +173,7 @@ P1 到 P3 使用相同資料長度，方便比較 scalar、RVV reduction、RVV S
 
 ---
 
-### 3.2 CUDA
+### 4.2 CUDA
 
 P4、P5 使用 NVIDIA CUDA。
 
@@ -114,53 +188,18 @@ REPEAT = 200
 ```
 
 CUDA 版本使用較大的 `N_SYM`，讓 GPU kernel timing 更穩定。  
-因此 P1/P2/P3 和 P4/P5 不直接用絕對時間互比，而是分別在 RISC-V 和 CUDA 平台內比較改善幅度。
-
----
-
-## 4. Repository 結構
-
-```text
-.
-├── P1/
-│   ├── main.cpp
-│   ├── Makefile
-│   └── m5out/
-│
-├── P2/
-│   ├── main.cpp
-│   ├── Makefile
-│   └── m5out/
-│
-├── P3/
-│   ├── main.cpp
-│   ├── Makefile
-│   └── m5out/
-│
-├── P4/
-│   ├── main.cu
-│   ├── Makefile
-│   ├── main.ptx
-│   ├── run_p4.txt
-│   ├── ptxas_p4.txt
-│   ├── ptx_ops_p4.txt
-│   └── ncu_p4.txt
-│
-└── P5/
-    ├── main.cu
-    ├── Makefile
-    ├── main.ptx
-    ├── run_p5.txt
-    ├── ptxas_p5.txt
-    ├── ptx_ops_p5.txt
-    └── ncu_p5.txt
-```
+因此 P1/P2/P3 和 P4/P5 不直接用絕對時間互相比較，只在同一平台內比較加速效果。
 
 ---
 
 ## 5. 如何執行
 
-### 5.1 P1 / P2 / P3
+以下指令假設目前在 zip 解開後的根目錄 `ca_final_project-main/`，並將整個根目錄掛載到 Docker 的 `/workspace`。  
+因此各 part 的路徑是 `/workspace/ca_final_project/Px`。
+
+---
+
+### 5.1 P1 / P2 / P3：gem5 RISC-V
 
 進入 gem5 container：
 
@@ -171,7 +210,7 @@ docker start -ai ca-fp-gem5
 執行 P1：
 
 ```bash
-cd /workspace/P1
+cd /workspace/ca_final_project/P1
 make clean
 make
 ```
@@ -179,7 +218,7 @@ make
 執行 P2：
 
 ```bash
-cd /workspace/P2
+cd /workspace/ca_final_project/P2
 make clean
 make
 ```
@@ -187,7 +226,7 @@ make
 執行 P3：
 
 ```bash
-cd /workspace/P3
+cd /workspace/ca_final_project/P3
 make clean
 make
 ```
@@ -206,7 +245,7 @@ grep -E "numVecInsts|VectorUnitStrideLoad|VectorUnitStrideStore|VectorFloatArith
 
 ---
 
-### 5.2 P4 / P5
+### 5.2 P4 / P5：CUDA
 
 進入 CUDA container：
 
@@ -217,7 +256,7 @@ docker start -ai ca-fp-cuda
 執行 P4：
 
 ```bash
-cd /workspace/P4
+cd /workspace/ca_final_project/P4
 make clean
 make
 ./main
@@ -226,7 +265,7 @@ make
 執行 P5：
 
 ```bash
-cd /workspace/P5
+cd /workspace/ca_final_project/P5
 make clean
 make
 ./main
@@ -263,7 +302,7 @@ ncu --set basic --launch-count 1 ./main 2>&1 | tee ncu_p5.txt
 ## 6.1 方法
 
 P1 使用純 scalar C++ 實作 complex FIR equalizer。  
-每個 output symbol `y[i]` 都用雙層迴圈計算：
+每一個 output symbol `y[i]` 都由 CPU 用雙層迴圈計算：
 
 ```cpp
 for (int i = 0; i < Nout; i++) {
@@ -281,7 +320,7 @@ for (int i = 0; i < Nout; i++) {
 ```
 
 每個 tap 都用 scalar floating-point multiply / add 完成。  
-P1 是後面 P2、P3 的 baseline。
+P1 作為後續 P2、P3 的 baseline。
 
 ---
 
@@ -309,9 +348,9 @@ gem5 統計：
 
 ## 6.3 分析
 
-P1 功能正確，但所有 taps 都用 scalar 方式逐一計算，所以 instruction count 很高。  
-`numVecInsts = 0` 表示完全沒有使用 RVV vector instruction。  
-因此 P1 可作為 scalar baseline，用來衡量後續 vector 化的改善幅度。
+P1 功能正確，但所有 taps 都用 scalar 方式逐一計算，instruction count 很高。  
+`numVecInsts = 0`，表示完全沒有使用 RVV vector instruction。  
+因此 P1 適合作為 scalar baseline，用來衡量後續 vector 化的改善幅度。
 
 ---
 
@@ -372,7 +411,7 @@ P2 的 gem5 statistics：
 | VectorFloatReduce | 2,616,480 |
 | VectorConfig | 1,308,240 |
 
-`VectorFloatReduce > 0` 是 P2 的關鍵證據，表示 reduction instruction 有確實執行。
+其中 `VectorFloatReduce > 0` 是 P2 的關鍵證據，表示 reduction instruction 有確實執行。
 
 ---
 
@@ -547,17 +586,17 @@ MSE 和 P1/P2/P3 數值不完全相同，是因為 CUDA 使用較大的 `N_SYM =
 
 | Threads per block | Average kernel time | Throughput |
 |---:|---:|---:|
-| 64 | 0.346147 ms | 3.029194 Goutputs/s |
-| 128 | 0.341550 ms | 3.069961 Goutputs/s |
-| 256 | 0.309484 ms | 3.388048 Goutputs/s |
-| 512 | 0.260120 ms | 4.031012 Goutputs/s |
+| 64 | 0.346071 ms | 3.029859 Goutputs/s |
+| 128 | 0.341453 ms | 3.070835 Goutputs/s |
+| 256 | 0.329636 ms | 3.180916 Goutputs/s |
+| 512 | 0.259128 ms | 4.046431 Goutputs/s |
 
 P4 最佳設定：
 
 ```text
 512 threads/block
-Average kernel time = 0.260120 ms
-Throughput = 4.031012 Goutputs/s
+Average kernel time = 0.259128 ms
+Throughput = 4.046431 Goutputs/s
 ```
 
 ---
@@ -608,7 +647,7 @@ DRAM throughput ≈ 14%
 ## 9.5 分析
 
 P4 的設計符合 CUDA SIMT 模型。  
-一個 thread 算一個 output symbol，資料切分直覺且平行度高。Block size 從 64 增加到 512 時，kernel time 持續下降，代表較大的 block size 能提供更好的 occupancy / scheduling 效果。
+一個 thread 算一個 output symbol，資料切分直覺且平行度高。Block size 從 64 增加到 512 時，kernel time 大致下降，代表較大的 block size 在這個版本中有較好的 scheduling 效果。
 
 P4 的主要瓶頸是所有 threads 重複讀取相同 coefficients。  
 `wr_re[j]` 和 `wr_im[j]` 對所有 threads 完全相同，但 P4 仍從 global memory 讀取，因此 P5 針對這點做 memory optimization。
@@ -678,13 +717,11 @@ checksum = -0.423314
 
 ## 10.3 效能
 
-代表性結果：
-
 | Threads per block | Average kernel time | Throughput |
 |---:|---:|---:|
-| 64 | 0.209036 ms | 5.016086 Goutputs/s |
-| 128 | 0.200945 ms | 5.218058 Goutputs/s |
-| 256 | 0.177644 ms | 5.902523 Goutputs/s |
+| 64 | 0.208885 ms | 5.019713 Goutputs/s |
+| 128 | 0.202840 ms | 5.169333 Goutputs/s |
+| 256 | 0.194186 ms | 5.399696 Goutputs/s |
 | 512 | 0.161907 ms | 6.476229 Goutputs/s |
 
 P5 最佳設定：
@@ -751,23 +788,23 @@ P5 的 register 數從 P4 的 32 registers/thread 增加到 64 registers/thread�
 
 | Version | Coefficient memory | Best block size | Best kernel time | Throughput |
 |---|---|---:|---:|---:|
-| P4 | Global memory | 512 | 0.260120 ms | 4.031012 Goutputs/s |
+| P4 | Global memory | 512 | 0.259128 ms | 4.046431 Goutputs/s |
 | P5 | Constant memory | 512 | 0.161907 ms | 6.476229 Goutputs/s |
 
 Speedup：
 
 ```text
-P5 vs P4 = 0.260120 / 0.161907 ≈ 1.61×
+P5 vs P4 = 0.259128 / 0.161907 ≈ 1.60×
 ```
 
 Throughput improvement：
 
 ```text
-6.476229 / 4.031012 ≈ 1.61×
+6.476229 / 4.046431 ≈ 1.60×
 ```
 
 P5 符合預期。  
-因為 equalizer coefficients 很小且被所有 threads 重複使用，constant memory 很適合這種 read-only broadcast access pattern。實測也顯示 kernel time 從 0.260120 ms 降到 0.161907 ms。
+因為 equalizer coefficients 很小且被所有 threads 重複使用，constant memory 很適合這種 read-only broadcast access pattern。實測也顯示 kernel time 從 0.259128 ms 降到 0.161907 ms。
 
 ---
 
@@ -795,8 +832,8 @@ P3 是 RISC-V 三個版本中最快。
 
 | Version | Method | Best kernel time | Throughput | Speedup |
 |---|---|---:|---:|---:|
-| P4 | CUDA SIMT, global coefficients | 0.260120 ms | 4.031012 Goutputs/s | 1.00× |
-| P5 | CUDA SIMT, constant coefficients | 0.161907 ms | 6.476229 Goutputs/s | 1.61× |
+| P4 | CUDA SIMT, global coefficients | 0.259128 ms | 4.046431 Goutputs/s | 1.00× |
+| P5 | CUDA SIMT, constant coefficients | 0.161907 ms | 6.476229 Goutputs/s | 1.60× |
 
 觀察：
 
@@ -837,7 +874,7 @@ PTXAS 無 spilling，Nsight Compute 顯示 achieved occupancy 約 92%，GPU 利�
 
 符合預期。  
 所有 threads 共用同一組 FIR coefficients，放入 constant memory 後可減少 global memory coefficient load 的成本。  
-PTX 出現 `ld.const.f32`，ptxas 顯示 256 bytes constant memory，效能比 P4 提升約 1.61 倍。
+PTX 出現 `ld.const.f32`，ptxas 顯示 256 bytes constant memory，效能比 P4 提升約 1.60 倍。
 
 ---
 
@@ -859,7 +896,7 @@ CUDA 端：
 P4 global-memory SIMT → P5 constant-memory optimized SIMT
 ```
 
-P5 利用 coefficients 的共用特性，將 32 complex FIR coefficients 放入 constant memory，最佳 kernel time 從 0.260120 ms 降到 0.161907 ms，提升約 1.61 倍。
+P5 利用 coefficients 的共用特性，將 32 complex FIR coefficients 放入 constant memory，最佳 kernel time 從 0.259128 ms 降到 0.161907 ms，提升約 1.60 倍。
 
 整體結果顯示：
 
