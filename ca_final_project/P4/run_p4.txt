@@ -1,0 +1,31 @@
+Complex FIR Channel Equalizer - Part 4 CUDA SIMT Implementation
+N_SYM=1048576, L_EQ=32, Nout=1048545, REPEAT=200
+Mapping: one CUDA thread computes one output symbol y[i]
+
+Threads per block = 64
+Average kernel time = 0.346071 ms
+Throughput = 3.029859 Goutputs/s
+MSE=9.071629e-05
+QPSK symbol errors=0 / 1048545
+checksum=-0.423314
+
+Threads per block = 128
+Average kernel time = 0.341453 ms
+Throughput = 3.070835 Goutputs/s
+MSE=9.071629e-05
+QPSK symbol errors=0 / 1048545
+checksum=-0.423314
+
+Threads per block = 256
+Average kernel time = 0.329636 ms
+Throughput = 3.180916 Goutputs/s
+MSE=9.071629e-05
+QPSK symbol errors=0 / 1048545
+checksum=-0.423314
+
+Threads per block = 512
+Average kernel time = 0.259128 ms
+Throughput = 4.046431 Goutputs/s
+MSE=9.071629e-05
+QPSK symbol errors=0 / 1048545
+checksum=-0.423314

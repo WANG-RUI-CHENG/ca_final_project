@@ -1,0 +1,32 @@
+Complex FIR Channel Equalizer - Part 5 CUDA Optimized Constant Memory
+N_SYM=1048576, L_EQ=32, Nout=1048545, REPEAT=200
+Optimization: equalizer coefficients are stored in __constant__ memory
+Mapping: one CUDA thread computes one output symbol y[i]
+
+Threads per block = 64
+Average kernel time = 0.208885 ms
+Throughput = 5.019713 Goutputs/s
+MSE=9.071629e-05
+QPSK symbol errors=0 / 1048545
+checksum=-0.423314
+
+Threads per block = 128
+Average kernel time = 0.202840 ms
+Throughput = 5.169333 Goutputs/s
+MSE=9.071629e-05
+QPSK symbol errors=0 / 1048545
+checksum=-0.423314
+
+Threads per block = 256
+Average kernel time = 0.194186 ms
+Throughput = 5.399696 Goutputs/s
+MSE=9.071629e-05
+QPSK symbol errors=0 / 1048545
+checksum=-0.423314
+
+Threads per block = 512
+Average kernel time = 0.161907 ms
+Throughput = 6.476229 Goutputs/s
+MSE=9.071629e-05
+QPSK symbol errors=0 / 1048545
+checksum=-0.423314

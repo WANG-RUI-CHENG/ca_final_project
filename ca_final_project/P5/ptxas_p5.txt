@@ -1,0 +1,6 @@
+nvcc -O2 -arch=sm_75 --ptxas-options=-v main.cu -o main
+ptxas info    : 0 bytes gmem, 256 bytes cmem[3]
+ptxas info    : Compiling entry function '_Z35complex_equalizer_cuda_const_kernelPKfS0_PfS1_i' for 'sm_75'
+ptxas info    : Function properties for _Z35complex_equalizer_cuda_const_kernelPKfS0_PfS1_i
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, 388 bytes cmem[0]
