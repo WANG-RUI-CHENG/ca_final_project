@@ -125,38 +125,41 @@ CUDA 版本使用較大的 `N_SYM`，讓 GPU kernel timing 更穩定。
 ca_final_project-main/
 ├── README.md
 └── ca_final_project/
-       ├── P1/
-       │   ├── main.cpp
-       │   ├── Makefile
-       │   └── m5out/
-       │
-       ├── P2/
-       │   ├── main.cpp
-       │   ├── Makefile
-       │   └── m5out/
-       │
-       ├── P3/
-       │   ├── main.cpp
-       │   ├── Makefile
-       │   └── m5out/
-       │
-       ├── P4/
-       │   ├── main.cu
-       │   ├── Makefile
-       │   ├── main.ptx
-       │   ├── run_p4.txt
-       │   ├── ptxas_p4.txt
-       │   ├── ptx_ops_p4.txt
-       │   └── ncu_p4.txt
-       │
-       └── P5/
-           ├── main.cu
-           ├── Makefile
-           ├── main.ptx
-           ├── run_p5.txt
-           ├── ptxas_p5.txt
-           ├── ptx_ops_p5.txt
-           └── ncu_p5.txt
+    ├── P1/
+    │   ├── main.cpp
+    │   ├── Makefile
+    │   └── m5out/
+    │       └── stats.txt
+    │
+    ├── P2/
+    │   ├── main.cpp
+    │   ├── Makefile
+    │   └── m5out/
+    │       └── stats.txt
+    │
+    ├── P3/
+    │   ├── main.cpp
+    │   ├── Makefile
+    │   └── m5out/
+    │       └── stats.txt
+    │
+    ├── P4/
+    │   ├── main.cu
+    │   ├── Makefile
+    │   ├── main.ptx
+    │   ├── run_p4.txt
+    │   ├── ptxas_p4.txt
+    │   ├── ptx_ops_p4.txt
+    │   └── ncu_p4.txt
+    │
+    └── P5/
+        ├── main.cu
+        ├── Makefile
+        ├── main.ptx
+        ├── run_p5.txt
+        ├── ptxas_p5.txt
+        ├── ptx_ops_p5.txt
+        └── ncu_p5.txt
 ```
 
 ---
